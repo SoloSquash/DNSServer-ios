@@ -70,7 +70,7 @@ jobs:
           path: out/*.ipa
           if-no-files-found: error
 
-      - name: Publish ipa into the repo (public repo: no download auth needed)
+      - name: "Publish ipa into the repo (public repo: no download auth needed)"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
