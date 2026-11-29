@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<title>DNS 服务器</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M6 9v11h12V9"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20h.01M9 20v-5M14 20V9M19 20V4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7 6.5a8 8 0 1 0 10 0"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4-4 3 3-4 4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.2 11.1V17h6.4v-2.9A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.1"/><circle cx="15" cy="10" r="1.1"/><circle cx="12" cy="15" r="1.1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4-4 3 3-4 4"/></symbol>
+    <symbol id="i-nginx" viewBox="0 0 24 24"><path d="M5 19V5l14 14V5" stroke-width="2.2"/></symbol>
+    <symbol id="i-php" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.5"/><path d="M9.5 15V9h2.2a2 2 0 0 1 0 4H9.5"/></symbol>
+    <symbol id="i-mysql" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11"/></symbol>
+    <symbol id="i-ftp" viewBox="0 0 24 24"><path d="M8 4v13M8 17l-3-3M8 17l3-3M16 20V7M16 7l-3 3M16 7l3 3"/></symbol>
+    <symbol id="i-tunnel" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 2A3.5 3.5 0 0 0 7 18z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <header class="toolbar">
+    <div class="tb-left">
+      <div class="tb-title">DNS 服务器</div>
+      <div class="tb-sub" id="tbSub">本机 Web 服务</div>
+    </div>
+    <div class="tb-right"><span class="tb-state" id="tbState">已停止</span></div>
+  </header>
+
+  <main class="pages">
+
+    <!-- 登录 -->
+    <section class="view" id="viewAuth">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="login">登录</button>
+          <button class="tab" data-tab="register">注册</button>
+        </div>
+        <label class="field"><span>账号</span>
+          <input id="inUser" type="text" placeholder="4~32 位字母/数字/下划线"></label>
+        <label class="field"><span>密码</span>
+          <input id="inPass" type="password" placeholder="6~64 位"></label>
+        <button class="btn primary block" id="btnAuth">登录</button>
+        <p class="hint" id="authHint">公网访问需要账号；局域网 FTP 不需要登录</p>
+      </div>
+    </section>
+
+    <!-- 服务器 -->
+    <section class="view hidden" id="viewServers">
+      <div class="sec">服务</div>
+
+      <div class="sr" id="rowNginx">
+        <div class="ico" data-c="nginx"><svg class="svg"><use href="#i-nginx"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">Nginx <em>站点服务</em></div>
+          <div class="sr-st" id="stateNginx">已停止</div>
+        </div>
+        <button class="pw" id="btnNginxToggle"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="sr" id="rowPhp">
+        <div class="ico" data-c="php"><svg class="svg"><use href="#i-php"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">PHP <em>8.2</em></div>
+          <div class="sr-st" id="statePhp">未开启</div>
+        </div>
+        <button class="pw" id="btnPhpToggle"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="sr" id="rowMysql">
+        <div class="ico" data-c="mysql"><svg class="svg"><use href="#i-mysql"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">MySQL <em>db/ 数据库文件</em></div>
+          <div class="sr-st" id="stateMysql">0 个文件</div>
+        </div>
+        <button class="pw on" id="btnMysqlOpen"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="sr" id="rowFtp">
+        <div class="ico" data-c="ftp"><svg class="svg"><use href="#i-ftp"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">FTP <em id="ftpPortLabel">端口 21</em></div>
+          <div class="sr-st" id="stateFtp">已停止</div>
+        </div>
+        <button class="pw" id="btnFtpToggle"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="sr" id="rowTunnel">
+        <div class="ico" data-c="tunnel"><svg class="svg"><use href="#i-tunnel"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">公网 <em>隧道镜像</em></div>
+          <div class="sr-st" id="stateTunnel">离线 · 未登录</div>
+        </div>
+        <button class="pw" id="btnPublicToggle"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="sr" id="rowDns">
+        <div class="ico" data-c="dns"><svg class="svg"><use href="#i-globe"/></svg></div>
+        <div class="sr-txt">
+          <div class="sr-nm">DNS 网盘 <em>家庭网盘</em></div>
+          <div class="sr-st" id="stateDns">pp5.xuu8t6.cn/dns/</div>
+        </div>
+        <button class="pw" id="btnDnsOpen"><svg class="svg"><use href="#i-power"/></svg></button>
+      </div>
+
+      <div class="addr-bar">
+        <div class="ab-row"><span>局域网</span><b class="mono" id="ipLan">0.0.0.0</b></div>
+        <div class="ab-row" id="rowWan"><span>公网</span><b class="mono url" id="ipWan">未登录</b></div>
+        <div class="ab-row"><span>网络</span><b id="netType">—</b>
+          <span class="sep"></span>
+          <span>文件</span><b><span id="statFiles">0</span>/<span id="statLocal">0</span></b></div>
+      </div>
+    </section>
+
+    <!-- 工具 -->
+    <section class="view hidden" id="viewTools">
+      <div class="sec">网站</div>
+      <div class="mi" id="toolFiles"><svg class="svg"><use href="#i-folder"/></svg><span>文件管理器（App 内）</span><em>›</em></div>
+      <div class="mi" id="toolWebFs"><svg class="svg"><use href="#i-globe"/></svg><span>网页文件管理器</span><em>电脑上用 ›</em></div>
+      <div class="mi" id="toolDnsDrive"><svg class="svg"><use href="#i-folder"/></svg><span>DNS 网盘（家庭网盘）</span><em>打开 ›</em></div>
+      <div class="mi" id="toolApi"><svg class="svg"><use href="#i-code"/></svg><span>接入 API（给其他网页用）</span><em>Key ›</em></div>
+      <div class="mi" id="toolSiteDir"><svg class="svg"><use href="#i-folder"/></svg><span>站点根目录</span><em id="toolSitePath">未选择</em></div>
+      <div class="mi" id="toolHostCfg"><svg class="svg"><use href="#i-gear"/></svg><span>Nginx 配置</span><em>›</em></div>
+
+      <div class="sec">数据库</div>
+      <div class="mi" id="toolSql"><svg class="svg"><use href="#i-db"/></svg><span>SQL 编辑器</span><em>›</em></div>
+      <div class="mi" id="toolMysqlCfg"><svg class="svg"><use href="#i-file"/></svg><span>my.cnf</span><em>›</em></div>
+      <div class="mi" id="toolBackup"><svg class="svg"><use href="#i-box"/></svg><span>备份数据库</span><em>›</em></div>
+
+      <div class="sec">PHP</div>
+      <div class="mi" id="toolPhpCfg"><svg class="svg"><use href="#i-code"/></svg><span>php.ini</span><em>›</em></div>
+      <div class="mi" id="toolPhpLog"><svg class="svg"><use href="#i-file"/></svg><span>PHP 错误日志</span><em>›</em></div>
+
+      <div class="sec">诊断</div>
+      <div class="mi" id="toolPing"><svg class="svg"><use href="#i-signal"/></svg><span>测试服务器延迟</span><em id="pingVal">—</em></div>
+      <div class="mi" id="toolDns"><svg class="svg"><use href="#i-globe"/></svg><span>接口状态</span><em id="dnsVal">—</em></div>
+      <div class="mi" id="toolLan"><svg class="svg"><use href="#i-server"/></svg><span>局域网通道</span><em id="lanVal">—</em></div>
+
+      <div class="sec">帮助</div>
+      <div class="mi" id="toolTutorial"><svg class="svg"><use href="#i-info"/></svg><span>动态与静态配置教程</span><em>发给 AI ›</em></div>
+      <div class="mi" id="toolTutorialCopy"><svg class="svg"><use href="#i-file"/></svg><span>复制教程链接</span><em>›</em></div>
+    </section>
+
+    <!-- 日志 -->
+    <section class="view hidden" id="viewLogs">
+      <div class="segbar">
+        <button data-log="access" class="on">访问日志</button>
+        <button data-log="sync">同步日志</button>
+        <button data-log="php">PHP 错误</button>
+      </div>
+      <div class="logtools">
+        <button class="chip" id="btnLogRefresh">刷新</button>
+        <button class="chip" id="btnLogClear">清空</button>
+      </div>
+      <pre class="logview" id="logView">请选择上方的日志类型</pre>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view hidden" id="viewSettings">
+      <div class="sec">服务器</div>
+      <div class="mi" id="setSiteDir"><svg class="svg"><use href="#i-folder"/></svg><span>站点根目录</span><em id="setSitePath">未选择</em></div>
+      <div class="mi" id="setFtpPort"><svg class="svg"><use href="#i-server"/></svg><span>FTP 端口</span><em id="setFtpPortVal">21</em></div>
+      <div class="mi" id="setAutostart"><svg class="svg"><use href="#i-clock"/></svg><span>开机自动启动</span><em id="setAutostartVal">关</em></div>
+      <div class="mi" id="setWake"><svg class="svg"><use href="#i-bulb"/></svg><span>保持屏幕唤醒</span><em id="setWakeVal">关</em></div>
+
+      <div class="sec">外观</div>
+      <div class="mi" id="setTheme"><svg class="svg"><use href="#i-palette"/></svg><span>深色主题</span><em id="setThemeVal">开</em></div>
+
+      <div class="sec">账号</div>
+      <div class="mi" id="setAccount"><div class="avatar" id="accountAvatar">?</div><span>登录状态</span><em id="setAccountVal">未登录</em></div>
+      <div class="mi danger" id="setLogout"><svg class="svg"><use href="#i-power"/></svg><span>退出登录</span><em>›</em></div>
+
+      <div class="sec">关于</div>
+      <div class="mi" id="setAbout"><svg class="svg"><use href="#i-info"/></svg><span>DNS 服务器</span><em id="aboutVer">v1.0</em></div>
+      <div class="mi" id="setCheck"><svg class="svg"><use href="#i-refresh"/></svg><span>检查更新</span><em>›</em></div>
+    </section>
+
+    <!-- 文件管理器 -->
+    <section class="view hidden" id="viewFiles">
+      <div class="editbar">
+        <button class="icon-btn" id="btnFilesBack">←</button>
+        <span class="edit-name" id="filesTitle">文件管理器</span>
+        <button class="icon-btn" id="btnRefresh">刷新</button>
+      </div>
+      <div class="toolbar2">
+        <button class="chip" id="btnUp">上级</button>
+        <button class="chip" id="btnNewFile">新建文件</button>
+        <button class="chip" id="btnNewDir">新建文件夹</button>
+        <button class="chip" id="btnPullDown">从服务器拉取</button>
+      </div>
+      <div class="cwd" id="cwd">/</div>
+      <ul class="filelist" id="fileList"></ul>
+    </section>
+
+    <!-- 编辑器 -->
+    <section class="view hidden" id="viewEdit">
+      <div class="editbar">
+        <button class="icon-btn" id="btnEditBack">←</button>
+        <span class="edit-name" id="editName">-</span>
+        <button class="icon-btn primary" id="btnEditSave">保存</button>
+      </div>
+      <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    </section>
+
+    <!-- DNS 网盘浏览（App 内） -->
+    <section class="view hidden" id="viewDrive">
+      <div class="editbar">
+        <button class="icon-btn" id="btnDriveBack">←</button>
+        <span class="edit-name" id="driveTitle">网盘</span>
+        <button class="icon-btn" id="btnDriveRefresh">刷新</button>
+      </div>
+      <div class="pad" style="padding-bottom:6px">
+        <div class="kv2"><span>当前网盘</span><b style="max-width:60%">
+          <select id="drivePicker" style="width:100%;background:#0d1628;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px"></select>
+        </b></div>
+        <div class="kv2"><span>网盘地址</span><b class="mono" id="driveUrlText" style="word-break:break-all;font-size:11.5px">—</b></div>
+        <div class="btn-row-2" style="margin:6px 0 8px">
+          <button class="btn ghost" id="btnDriveCopyUrl">复制网盘地址</button>
+          <button class="btn ghost" id="btnDriveNavUp">回到根目录</button>
+        </div>
+        <div class="kv2"><span>当前目录</span><b class="mono" id="drivePath">/</b></div>
+        <div class="kv2"><span>状态</span><b id="driveState">—</b></div>
+      </div>
+      <ul class="filelist" id="driveList"></ul>
+    </section>
+
+    <!-- 接入 API -->
+    <section class="view hidden" id="viewApi">
+      <div class="editbar">
+        <button class="icon-btn" id="btnApiBack">←</button>
+        <span class="edit-name">接入 API</span>
+        <button class="icon-btn" id="btnApiReset">重置 Key</button>
+      </div>
+      <div class="pad">
+        <div class="kv2"><span>接口地址</span><b class="mono" id="apiEndpoint">—</b></div>
+        <div class="kv2"><span>站点地址</span><b class="mono" id="apiSite">—</b></div>
+        <div class="kv2"><span>短码</span><b class="mono" id="apiShort">—</b></div>
+
+        <label class="field" style="margin-top:14px">
+          <span>API Key（别公开，能读写你手机上的文件）</span>
+          <input id="apiKeyVal" type="text" readonly>
+        </label>
+        <div class="btn-row-2">
+          <button class="btn ghost" id="btnApiCopyKey">复制 Key</button>
+          <button class="btn ghost" id="btnApiCopyAll">复制全部配置</button>
+        </div>
+
+        <div class="sec" style="padding-left:0">读取文件（其他网页可直接引用）</div>
+        <pre class="codebox" id="codeRead">—</pre>
+        <button class="btn ghost block" id="btnApiCopyRead">复制读取代码</button>
+
+        <div class="sec" style="padding-left:0">写入文件（JS fetch）</div>
+        <pre class="codebox" id="codeWrite">—</pre>
+        <button class="btn ghost block" id="btnApiCopyWrite">复制写入代码</button>
+
+        <div class="sec" style="padding-left:0">接口一览</div>
+        <pre class="codebox">POST /top/api.php?ac=xxx   body 里带 key
+ac=put     { key, path, content }        写文本
+ac=put     { key, path, b64 }            写二进制(base64)
+ac=get     ?key=&path=&raw=1             直接输出内容
+ac=get     { key, path }                 返回 { b64, size }
+ac=list    { key }                       文件清单
+ac=delete  { key, paths:[..] }           删除
+ac=ping    { key }                       连通性</pre>
+        <p class="hint">
+          支持跨域（Access-Control-Allow-Origin: *），其他网页可直接 fetch。<br>
+          写入的内容同样受「App 在线」约束：心跳断了服务器会清空镜像。
+        </p>
+      </div>
+    </section>
+
+    <!-- MySQL 数据 -->
+    <section class="view hidden" id="viewMysql">
+      <div class="editbar">
+        <button class="icon-btn" id="btnMysqlBack">←</button>
+        <span class="edit-name">MySQL 数据</span>
+        <button class="icon-btn" id="btnMysqlNew">新建</button>
+      </div>
+      <div class="pad">
+        <div class="kv2"><span>数据目录</span><b class="mono" id="mysqlDir">mysql/data</b></div>
+        <div class="kv2"><span>数据文件</span><b id="mysqlCount">0</b></div>
+        <div class="kv2"><span>备份文件</span><b id="mysqlBackups">0</b></div>
+      </div>
+      <ul class="filelist" id="mysqlList" style="padding:0 16px 16px"></ul>
+    </section>
+
+    <!-- FTP 账号 -->
+    <section class="view hidden" id="viewFtpCfg">
+      <div class="editbar">
+        <button class="icon-btn" id="btnFtpBack">←</button>
+        <span class="edit-name">FTP 账号</span>
+        <button class="icon-btn primary" id="btnFtpSave">保存</button>
+      </div>
+      <div class="pad">
+        <label class="field"><span>连接地址</span><input id="ftpAddr" type="text" readonly></label>
+        <label class="field"><span>用户名</span><input id="ftpUser" type="text" value="admin"></label>
+        <label class="field"><span>密码</span><input id="ftpPass" type="text" value=""></label>
+        <button class="btn ghost block" id="btnFtpGen">随机密码</button>
+        <p class="hint" id="ftpHint">局域网 WebSocket 通道（非标准 FTP 协议）；21 端口若被系统拒绝会自动回落到 2121。</p>
+      </div>
+    </section>
+
+    <!-- Nginx 配置 -->
+    <section class="view hidden" id="viewHostForm">
+      <div class="editbar">
+        <button class="icon-btn" id="btnHostBack">←</button>
+        <span class="edit-name">Nginx 配置</span>
+        <button class="icon-btn primary" id="btnHostSave">保存</button>
+      </div>
+      <div class="pad">
+        <label class="field"><span>站点名称</span><input id="hName" type="text" placeholder="我的站点"></label>
+        <label class="field"><span>默认文档（逗号分隔）</span><input id="hIndex" type="text" placeholder="index.html,index.htm"></label>
+        <label class="field switch-row"><span>允许目录列表</span>
+          <label class="switch"><input type="checkbox" id="hList"><i></i></label></label>
+        <label class="field switch-row"><span>记录访问日志</span>
+          <label class="switch"><input type="checkbox" id="hLog"><i></i></label></label>
+        <button class="btn ghost block" id="btnHostJson">编辑 host.json 原文</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar hidden" id="tabbar">
+    <button data-go="servers" class="on"><svg class="svg"><use href="#i-server"/></svg><span>服务器</span></button>
+    <button data-go="tools"><svg class="svg"><use href="#i-tools"/></svg><span>工具</span></button>
+    <button data-go="logs"><svg class="svg"><use href="#i-list"/></svg><span>日志</span></button>
+    <button data-go="settings"><svg class="svg"><use href="#i-gear"/></svg><span>设置</span></button>
+  </nav>
+
+  <footer class="logbar"><div class="log" id="log">就绪</div></footer>
+</div>
+
+<!-- 服务菜单 -->
+<div class="sheet hidden" id="svcSheet">
+  <div class="sheet-box">
+    <div class="sheet-title" id="svcTitle">Nginx</div>
+    <button class="sheet-item" id="svcPrimary">启动</button>
+    <button class="sheet-item" id="svcConfig">配置</button>
+    <button class="sheet-item hidden" id="svcExtra">更多</button>
+    <button class="sheet-item" id="svcLog">日志</button>
+    <button class="sheet-item cancel" id="svcCancel">取消</button>
+  </div>
+</div>
+
+<!-- 网盘 App 内预览 -->
+<div class="dv hidden" id="driveViewer">
+  <div class="dv-head">
+    <b id="driveViewerTitle">-</b>
+    <button id="driveViewerClose">×</button>
+  </div>
+  <div class="dv-body">
+    <img id="driveViewerImg" alt="">
+    <pre id="driveViewerText" class="hidden"></pre>
+  </div>
+</div>
+
+<!-- 输入弹层 -->
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">输入</div>
+    <input id="modalInput" type="text" placeholder="">
+    <div class="modal-tpl hidden" id="modalTpl">
+      <button class="chip" data-tpl="html">.html</button>
+      <button class="chip" data-tpl="php">.php</button>
+      <button class="chip" data-tpl="css">.css</button>
+      <button class="chip" data-tpl="js">.js</button>
+      <button class="chip" data-tpl="sql">.sql</button>
+      <button class="chip" data-tpl="txt">.txt</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">取消</button>
+      <button class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script src="js/lan.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

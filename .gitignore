@@ -1,0 +1,7 @@
+build/
+out/
+Payload/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+Resources/Assets.xcassets/AppIcon.appiconset/icon.png

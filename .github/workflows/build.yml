@@ -1,0 +1,148 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Install xcodegen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Prepare app icon
+        run: |
+          mkdir -p Resources/Assets.xcassets/AppIcon.appiconset
+          sips -s format png -z 1024 1024 Web/appIcon.png \
+            --out Resources/Assets.xcassets/AppIcon.appiconset/icon.png
+          ls -l Resources/Assets.xcassets/AppIcon.appiconset/
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project DNSServer.xcodeproj \
+            -target DNSServer \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT=$(pwd)/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tail -n 60
+
+      - name: Package unsigned ipa
+        run: |
+          APP=$(find build -maxdepth 3 -name "DNSServer.app" | head -n 1)
+          echo "app => $APP"
+          test -n "$APP"
+          rm -rf Payload out
+          mkdir -p Payload out
+          cp -R "$APP" Payload/
+          zip -qry out/DNSServer-unsigned.ipa Payload
+          unzip -l out/DNSServer-unsigned.ipa | head -n 20
+          ls -lh out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DNSServer-unsigned-ipa
+          path: out/*.ipa
+          if-no-files-found: error
+
+      - name: Publish ipa into the repo (public repo: no download auth needed)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -e
+          IPA=out/DNSServer-unsigned.ipa
+          SIZE=$(stat -f%z "$IPA" 2>/dev/null || stat -c%s "$IPA")
+          echo "ipa bytes: $SIZE"
+          base64 < "$IPA" | tr -d '\n' > "$RUNNER_TEMP/ipa.b64"
+          printf 'name=DNSServer-unsigned.ipa\nsize=%s\nrun=%s\nbuilt=%s\n' \
+            "$SIZE" "$RUN_ID" "$(date -u +%FT%TZ)" > "$RUNNER_TEMP/ipa-info.txt"
+
+          put_file () {
+            NAME="$1"
+            SRC="$2"
+            SHA=$(curl -sS -H "Authorization: token $GH_TOKEN" \
+              "https://api.github.com/repos/$REPO/contents/$NAME" \
+              | sed -n 's/.*"sha": *"\([^"]*\)".*/\1/p' | head -n1)
+            if [ -n "$SHA" ]; then
+              printf '{"message":"publish %s","sha":"%s","content":"' "$NAME" "$SHA" > "$RUNNER_TEMP/body.json"
+            else
+              printf '{"message":"publish %s","content":"' "$NAME" > "$RUNNER_TEMP/body.json"
+            fi
+            cat "$SRC" >> "$RUNNER_TEMP/body.json"
+            printf '"}' >> "$RUNNER_TEMP/body.json"
+            curl -sS -X PUT -H "Authorization: token $GH_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data-binary @"$RUNNER_TEMP/body.json" \
+              "https://api.github.com/repos/$REPO/contents/$NAME" \
+              -o /dev/null -w "put $NAME => %{http_code}\n"
+          }
+
+          put_file "ipa.b64" "$RUNNER_TEMP/ipa.b64"
+          put_file "ipa-info.txt" "$RUNNER_TEMP/ipa-info.txt"
+
+      - name: Mirror ipa to a public temp host (best effort)
+        id: mirror
+        continue-on-error: true
+        run: |
+          set -x
+          LINK=$(curl -sS --max-time 30 -F "reqtype=fileupload" -F "time=72h" \
+            -F "fileToUpload=@out/DNSServer-unsigned.ipa" \
+            https://litterbox.catbox.moe/resources/internals/api.php || true)
+          echo "catbox => $LINK"
+          case "$LINK" in
+            http*) ;;
+            *) LINK="" ;;
+          esac
+          if [ -z "$LINK" ]; then
+            LINK=$(curl -sS --max-time 30 -F "file=@out/DNSServer-unsigned.ipa" https://tmpfiles.org/api/v1/upload \
+              | sed -n 's/.*"url":"\([^"]*\)".*/\1/p' || true)
+            LINK=$(echo "$LINK" | sed 's#http://tmpfiles.org/#https://tmpfiles.org/dl/#')
+            echo "tmpfiles => $LINK"
+          fi
+          echo "link=$LINK" >> "$GITHUB_OUTPUT"
+
+      - name: Write download link into repo
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LINK="${{ steps.mirror.outputs.link }}"
+          [ -z "$LINK" ] && exit 0
+          BODY=$(printf '{"message":"update ipa link","content":"%s"}' "$(printf '%s' "$LINK" | base64 | tr -d "\n")")
+          SHA=$(curl -sS -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/latest.txt" \
+            | sed -n 's/.*"sha": *"\([^"]*\)".*/\1/p' | head -n1)
+          if [ -n "$SHA" ]; then
+            BODY=$(printf '{"message":"update ipa link","sha":"%s","content":"%s"}' "$SHA" "$(printf '%s' "$LINK" | base64 | tr -d "\n")")
+          fi
+          curl -sS -X PUT -H "Authorization: token $GH_TOKEN" -H "Content-Type: application/json" \
+            -d "$BODY" "https://api.github.com/repos/${{ github.repository }}/contents/latest.txt" || true
+          echo "wrote: $LINK"
