@@ -40,7 +40,7 @@ jobs:
       - name: Build unsigned app
         run: |
           set -o pipefail
-          xcodebuild \
+          if ! xcodebuild \
             -project DNSServer.xcodeproj \
             -target DNSServer \
             -configuration Release \
@@ -49,7 +49,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build | tail -n 60
+            build > build.log 2>&1; then
+            echo "===== compile errors ====="
+            grep -n -E "error:" build.log | head -n 120 || true
+            echo "===== last lines ====="
+            tail -n 40 build.log
+            exit 1
+          fi
+          echo "===== build ok ====="
+          tail -n 30 build.log
 
       - name: Package unsigned ipa
         run: |
