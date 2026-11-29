@@ -40,7 +40,7 @@ final class WebViewController: UIViewController, WKUIDelegate, WKScriptMessageHa
 
         let bridge = Bridge(webView: webView)
         bridge.presentPicker = { [weak self] in self?.presentDirectoryPicker() }
-        controller.add(bridge, name: "wc")
+        controller.add(self, name: "wc")
         self.bridge = bridge
 
         loadProject()
